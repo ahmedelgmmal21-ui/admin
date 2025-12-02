@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="admin.css">
+    <title>Admin | dashboard</title>
+</head>
+<body>
+
+    <div class="menu">
+        <ul>
+            <li class="profile">
+                <div class="img-box">
+                    <img src="admin.png" alt="profile">
+                </div>
+                <h2>Admin-name</h2>
+            </li>
+            <li>
+                <a class="active" href="#">
+                    <i class="fas fa-home"></i>
+                    <p>dashboard</p>
+                </a>
+            </li>
+            <li>
+                <a href="users.html">
+                    <i class="fas fa-user-group"></i>
+                    <p>Users</p>
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fa fa-list-alt"></i>
+                    <p>Courses</p>
+                </a>
+            </li>
+            <li>
+                <a href="#">
+                    <i class="fas fa-table"></i>
+                    <p>Tables</p>
+                </a>
+            </li>
+            <!-- <li>
+                <a href="#">
+                    <i class="fas fa-pen"></i>
+                    <p>posts</p>
+                </a>
+            </li> -->
+            
+            <!-- <li>
+                <a href="#">
+                    <i class="fas fa-cog"></i>
+                    <p>settings</p>
+                </a>
+            </li> -->
+            <li class="log-out">
+                <a href="#">
+                    <i class="fas fa-sign-out"></i>
+                    <p>log Out</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="content">
+        <div class="title-info">
+            <p>dashboard</p>
+            <i class="fas fa-chart-bar"></i>
+        </div>
+
+        <div class="data-info">
+        <div class="box">
+            <i class="fas fa-user"></i>
+            <div class="data">
+                <p>Users</p>
+                <span id="total-users">0</span>
+            </div>
+        </div>
+        <!-- <div class="box">
+            <i class="fas fa-pen"></i>
+            <div class="data">
+                <p>Posts</p>
+                <span>456</span>
+            </div>
+        </div> -->
+        <div class="box">
+            <i class="fa fa-list-alt"></i>
+            <div class="data">
+                <p>Courses</p>
+                <span id="total_courses">0</span>
+            </div>
+        </div>
+        
+        </div>
+
+        <div class="title-info">
+
+            <p id="list-title">Users Statistics</p>
+            <i class="fas fa-chart-bar"></i>
+        </div>
+
+        
+
+        <table id="userTable">
+            <thead>
+                <tr>
+                    <th>Role</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        
+        
+
+
+    </div>
+
+    
+    <script>
+        const api = "http://127.0.0.1:5000";
+
+
+        async function loadStats() {
+            try{
+                const res = await fetch(`${api}/user_stats`);
+                const data = await res.json();
+
+                const cor = await fetch(`${api}/courses_stats`);
+                const total = await cor.json();
+
+                number = total.courses;
+                document.getElementById("total_courses").textContent = number;
+
+                const totalUsers = (data.student || 0) + (data.doctor || 0) + (data.admin ||0);
+                document.getElementById("total-users").textContent = totalUsers;
+
+                const tbody = document.querySelector("#userTable tbody");
+                tbody.innerHTML ="";
+
+                
+
+                const roles = {
+                    student:"Students",
+                    instractor: "Professors",
+                    admin: "Admins"
+                };
+
+                for (let role in data){
+                    const row = `
+                        <tr>
+                            <td>${roles[role] || role}</td>
+                            <td>${data[role]}</td>
+                        </tr>`;
+                    tbody.innerHTML += row;        
+                }
+                document.getElementById("list-title").textContent = "Users Statistics";
+            }catch(err){
+                console.error("❌ error loading starts:", err);
+            }
+                
+                
+                
+                
+            }
+        
+        
+
+        window.onload = loadStats;
+    
+    </script>
+    
+</body>
+</html>

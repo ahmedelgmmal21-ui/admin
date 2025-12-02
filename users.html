@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="users.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <title>Users</title>
+</head>
+<body>
+    <div class="users">            
+        <div class="title_info">
+            <i class="fas fa-users"></i>
+            <h1 class="users">Veiw users by role</h1>
+        </div>
+        
+        <div class="filter">
+            <label for="role">Select Role</label>
+            <select id="role" onchange="toggleLevel()">
+                <option value="">--Choose Role--</option>
+                <option value="student">Students</option>
+                <option value="Instractor">Professors</option>
+                <option value="admin">Admins</option>
+            </select>
+
+
+            <div id="levelFilter">
+                <lable for="level">Select Level</lable>
+                <select id="level">
+                    <option value="">Levels</option>
+                    <option value="1">Level 1</option>
+                    <option value="2">Level 2</option>
+                    <option value="3">Level 3</option>
+                    <option value="4">Level 4</option>
+                </select>
+            </div>
+            <button onclick="loadusers()">Veiw</button>
+        </div>
+        
+        <p class="msg"></p>
+
+
+        <table id="usersTable">
+            <thead>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Level</th>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <a href="admin.html" class="back-link"><i class="fas fa-arrow-left"></i>Back to dashboard</a>
+    </div>    
+
+
+    <script>
+        const api = "http://127.0.0.1:5000";
+
+
+        function toggleLevel(){
+            const role = document.getElementById("role").value;
+            const levelDiv = document.getElementById("levelFilter");
+
+            if (role == "student"){
+                levelDiv.style.display = "inline-block";
+            } else{
+                levelDiv.style.display = "none";
+            }
+        }
+
+
+        async function loadusers() {
+
+            const level = document.getElementById("level").value;
+            const role = document.getElementById("role").value;
+            const msg = document.querySelector(".msg");
+            const tbody = document.querySelector("#usersTable tbody");
+
+            tbody.innerHTML ="";
+            msg.textContent = "";
+
+            if (!role){
+                msg.style.color = "red";
+                msg.textContent = "⚠️ please select a role first.";
+                return;
+            }
+
+            msg.style.color = "green";
+            msg.textContent = "⏳ Loading...";
+
+            try{
+                let url = `${api}/users/${role}`;
+                if(role === "student" && level) url += `?level=${level}`;
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if(!data.users || data.users.length === 0){
+                    msg.style.color = "orange";
+                    msg.textContent = `No ${role}s found.`;
+                    return;
+                }
+
+                msg.textContent ="";
+                data.users.forEach(u => {
+                    const row=`
+                        <tr>
+                            <td>${u.id}</td>
+                            <td>${u.name}</td>
+                            <td>${u.email}</td>
+                            <td>${u.role}</td>
+                            ${u.level ? `<td>Level ${u.level}</td>` : ""}
+                        </tr>    
+                        `;
+                    tbody.innerHTML += row;    
+                
+                });
+            } catch (error){
+                msg.style.color = "red";
+                msg.textContent = "❌ Error loading users.";
+                console.error(error);
+            }
+        }
+
+        
+    </script>
+</body>
+</html>
